@@ -62,5 +62,33 @@ namespace IdentityService.Controllers
             string token = _tokenService.CreateToken(user);
             return Ok(new { token });
         }
+
+        [HttpPut("changepassword")]
+        public async Task<ActionResult> ChangePassword(LoginRequest request)
+        {
+            // kullanıcı id bilgisi token claiminden okunuyor
+            var userId = Guid.Parse(User.FindFirst("userId")!.Value);
+
+            var user = await _context.Users.FindAsync(userId);
+            if(user == null)
+            {
+                return NotFound(new { message = "Kullanıcı bulunamadı." });
+            }
+
+            // kullanıcının girdiği mevcut şifrenin doğruluğu kontrol ediliyor
+            if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+            {
+                return BadRequest(new { message = "Mevcut şifre hatalı." });
+            }
+
+            // yeni şifre tekrar hashlenir ve veritabanına kaydedilir
+            string hashedNewPassword = BCrypt.Net.BCrypt.HashPassword(request.NewPassword!);
+            user.PasswordHash = hashedNewPassword;
+            user.UpdatedDate = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Şifre güncellendi." });
+        }
     }
 }
