@@ -1,6 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using IdentityService.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("IdentityDb")));
+
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 
