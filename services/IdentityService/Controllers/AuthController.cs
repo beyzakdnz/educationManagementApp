@@ -1,6 +1,7 @@
 ﻿using IdentityService.Data;
 using IdentityService.Dtos.Requests;
 using IdentityService.Entities;
+using IdentityService.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IdentityService.Controllers
@@ -10,10 +11,11 @@ namespace IdentityService.Controllers
     public class AuthController : ControllerBase
     {
         private readonly AppDbContext _context;
-
-        public AuthController(AppDbContext context)
+        private readonly TokenService _tokenService;
+        public AuthController(AppDbContext context, TokenService tokenService)
         {
             _context = context;
+            _tokenService = tokenService;
         }
 
         [HttpPost("register")]
@@ -37,6 +39,28 @@ namespace IdentityService.Controllers
             await _context.SaveChangesAsync();
 
             return StatusCode(StatusCodes.Status201Created, new { message = "Kayıt gerçekleştirildi." });
+        }
+
+        [HttpPost("login")]
+        public async Task<ActionResult> Login(LoginRequest request)
+        {
+            // kullanıcı kontrolü
+            var user = _context.Users.FirstOrDefault(u => u.UserName == request.UserName);
+            if (user == null)
+            {
+                return Unauthorized(new { message = "Girilen kullanıcı adı veya şifre hatalı." });
+            }
+
+            // şifre doğrulaması BCrypt ile yapılır
+            bool isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
+            if (!isPasswordValid)
+            {
+                return Unauthorized(new { message = "Girilen kullanıcı adı veya şifre hatalı." });
+            }
+
+            // kullanıcı adı ve şifre doğruysa token oluşturulur
+            string token = _tokenService.CreateToken(user);
+            return Ok(new { token });
         }
     }
 }
