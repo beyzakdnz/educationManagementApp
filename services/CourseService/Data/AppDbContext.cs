@@ -28,6 +28,8 @@ namespace CourseService.Data
 
                 // silinmiş kursların listelenmemesi için global query filter uygulanır
                 entity.HasQueryFilter(c => !c.IsDeleted);
+
+                entity.Property(c => c.FileName).HasMaxLength(255).IsRequired();
             });
         }
     }

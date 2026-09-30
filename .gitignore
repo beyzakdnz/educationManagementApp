@@ -34,3 +34,6 @@ yarn-error.log*
 
 # ---------- Docker ----------
 docker-compose.override.yml
+
+# --- yüklenen dosyalar ---
+uploads/

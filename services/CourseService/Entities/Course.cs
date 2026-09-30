@@ -2,7 +2,7 @@
 {
     public class Course
     {
-        public Course(Guid teacherId, string teacherName,string title, string description, decimal price)
+        public Course(Guid teacherId, string teacherName,string title, string description, decimal price, string fileName)
         {
             Id = Guid.NewGuid();
             TeacherId = teacherId;
@@ -10,7 +10,8 @@
             Title = title;
             Description = description;
             Price = price;
-            CreatedAt = DateTime.UtcNow;
+            FileName = fileName;
+            CreatedDate = DateTime.UtcNow;
         }
 
         public Guid Id { get; set; }
@@ -25,7 +26,10 @@
         // satın alınmış kurslar silinmek istenirse isDeleted flag kullanılacak
         public bool IsDeleted { get; set; }
 
-        public DateTime CreatedAt { get; set; }
-        public DateTime? UpdatedAt { get; set; }
+        public DateTime CreatedDate { get; set; }
+        public DateTime? UpdatedDate { get; set; }
+
+        //kurs için yüklenen içeriğin adı
+        public string FileName { get; set; }
     }
 }
