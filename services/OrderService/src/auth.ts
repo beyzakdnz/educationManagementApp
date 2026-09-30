@@ -9,14 +9,12 @@ export const authenticate = expressjwt({
   audience: process.env.JWT_AUDIENCE,
 });
 
-//claimde okunan role yetkisi burada kontrol edilir
-export function controlRole(role: "Teacher" | "Student") {
-  return (req: JwtRequest, res: Response, next: NextFunction) => {
-    if (req.auth?.role !== role) {
-      res.status(403).json({ message: "Bu işlem için yetkiniz yok." });
-      return;
-    }
+//claimde okunan öğrenci yetkisi burada kontrol edilir
+export function controlStudent(req: JwtRequest, res: Response, next: NextFunction) {
+  if (req.auth?.role !== "Student") {
+    res.json({ message: "Bu işlem sadece öğrenciler içindir." });
+    return;
+  }
 
-    next();
-  };
+  next();
 }
