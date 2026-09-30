@@ -1,12 +1,19 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
+import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
-import HomePage from "./pages/HomePage";
+import TeacherHome from "./pages/TeacherHome";
+import StudentHome from "./pages/StudentHome";
+
+// todo: giriş yapan kullanıcının rolü. login'i bağlayınca token'dan gelecek.
+const role: string = "Student";
 
 function App() {
-    return (
+  return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<HomePage />} />
+      <Route element={<Layout role={role} />}>
+        <Route path="/" element={role === "Teacher" ? <TeacherHome /> : <StudentHome />} />
+      </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
   );
