@@ -23,6 +23,15 @@ services:
     volumes:
       - course-db-data:/var/lib/postgresql/data
 
+  order-db:
+      image: mongo:8
+      container_name: order-db
+      ports:
+        - "27017:27017"
+      volumes:
+        - order-db-data:/data/db
+
 volumes:
   identity-db-data:
   course-db-data:
+  order-db-data:
