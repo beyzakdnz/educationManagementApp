@@ -40,6 +40,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddHealthChecks();
 
+builder.Services.AddHttpClient("order", client => client.BaseAddress = new Uri(builder.Configuration["Services:OrderUrl"]!));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

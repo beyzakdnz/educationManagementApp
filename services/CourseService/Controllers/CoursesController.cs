@@ -1,4 +1,5 @@
-﻿using CourseService.Data;
+﻿using System.Net.Http.Headers;
+using CourseService.Data;
 using CourseService.Dtos;
 using CourseService.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -12,12 +13,14 @@ namespace CourseService.Controllers
     public class CoursesController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IHttpClientFactory _httpClientFactory;
         private readonly string path;
         private const long MaxFileSize = 50 * 1024 * 1024; //maksimum dosya boyutu 50mb olarak ayarlanır
 
-        public CoursesController(AppDbContext context, IConfiguration configuration, IWebHostEnvironment env)
+        public CoursesController(AppDbContext context, IConfiguration configuration, IWebHostEnvironment env, IHttpClientFactory httpClient)
         {
             _context = context;
+            _httpClientFactory = httpClient;
 
             // dosyaların kaydedileceği path appsettings.json'den okunur ve klasör oluşturulur
             path = Path.Combine(env.ContentRootPath, configuration["Storage:Path"]!);
@@ -166,17 +169,22 @@ namespace CourseService.Controllers
                 return NotFound(new { message = "Kurs bulunamadı." });
             }
 
-            // ** todo: burası order servisi yazılınca öğrencinin bu kursu satın alıp almadığı kontrol edilerek düzenlenecek
-            //var isPurchased = false;
-            //if (isPurchased)
-            //{
-            //    return Forbid();
-            //}
-
-            // isteğin giriş yapan kullanıcı tarafından atılmadığı duurmlarda yetki kontrolü
-            if (course.TeacherId != GetUserId())
+            //sadece kursu satın alan öğrenciler ve kursu oluşturan öğretmenler kursları indirebilir
+            if (User.IsInRole("Student"))
             {
-                return Forbid();
+                var isPurchased = await IsPurchased(course.Id);
+                if (!isPurchased)
+                {
+                    return Forbid();
+                }
+            }
+            else
+            {
+                // kullanıcı öğretmen ise isteğin giriş yapan kullanıcı tarafından atılmadığı duurmlarda yetki kontrolü
+                if (course.TeacherId != GetUserId())
+                {
+                    return Forbid();
+                }
             }
 
             // dosyayı indirir
@@ -185,6 +193,24 @@ namespace CourseService.Controllers
 
 
         #region Yardımcı metotlar
+
+        private async Task<bool> IsPurchased(Guid courseId)
+        {
+            //order servisine erişebilmek için 
+            var client = _httpClientFactory.CreateClient("order");
+
+            //kullanıcı tokenı order servisine iletilir. order servisindeki metotla satın alınma kontrolü yapılır
+            var request = new HttpRequestMessage(HttpMethod.Get, $"/api/orders/check/{courseId}");
+            request.Headers.Authorization = AuthenticationHeaderValue.Parse(Request.Headers.Authorization!);
+
+            var response = await client.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                return false;
+            }
+
+            return true;
+        }
 
         private static async Task<string> ValidatePdf(IFormFile file)
         {
