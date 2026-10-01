@@ -69,6 +69,10 @@ services:
     depends_on:
       - order-db
 
+  frontend:
+    build: ./frontend
+    container_name: frontend
+
   gateway:
     image: nginx:1.28-alpine
     container_name: gateway
@@ -76,6 +80,12 @@ services:
       - "80:80"
     volumes:
       - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - identity-service
+      - course-service
+      - order-service
+      - frontend
+
 volumes:
   identity-db-data:
   course-db-data:

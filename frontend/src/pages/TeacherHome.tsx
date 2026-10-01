@@ -4,9 +4,6 @@ import CourseForm from "../components/CourseForm";
 import type { Course } from "../types";
 import * as courseService from "../services/courseService";
 
-// todo course servisinden gelecek
-const courses: Course[] = [];
-
 function TeacherHome() {
   const [showForm, setShowForm] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
