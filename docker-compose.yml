@@ -68,6 +68,7 @@ services:
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
       COURSE_SERVICE_URL: http://course-service:8080
+      LOG_SERVICE_URL: http://log-service:4000
     depends_on:
       - order-db
 

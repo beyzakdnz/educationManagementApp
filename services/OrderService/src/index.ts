@@ -1,13 +1,41 @@
 import express from "express";
 import mongoose from "mongoose";
 import { NextFunction, Request, Response } from "express";
-import { ordersRouter } from "./routes/orders";  
+import { ordersRouter } from "./routes/orders";
 
 const app = express();
 const port = Number(process.env.PORT);
 const mongoDbUrl = process.env.MONGO_URL!;
+const logServiceUrl = process.env.LOG_SERVICE_URL;
 
 app.use(express.json());
+
+app.use((req, res, next) => {
+  // finish .NET'teki await next() gibi istek bittiğinde çalışır
+  res.on("finish", () => {
+    if (!logServiceUrl) return;
+
+    let title = "Information";
+    if (res.statusCode >= 500) {
+      title = "Error";
+    } else if (res.statusCode >= 400) {
+      title = "Warning";
+    }
+
+    fetch(`${logServiceUrl}/logs`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service: "order-service",
+        title: title,
+        message: `${req.method} ${req.originalUrl} ${res.statusCode}`,
+      }),
+    }).catch(() => {
+    });
+  });
+
+  next();
+});
 
 app.get("/health", (req, res) => {
   res.send("Healthy");
