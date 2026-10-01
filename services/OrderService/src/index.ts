@@ -1,6 +1,7 @@
 import express from "express";
 import mongoose from "mongoose";
 import { NextFunction, Request, Response } from "express";
+import { ordersRouter } from "./routes/orders";  
 
 const app = express();
 const port = Number(process.env.PORT);
@@ -11,6 +12,8 @@ app.use(express.json());
 app.get("/health", (req, res) => {
   res.send("Healthy");
 });
+
+app.use("/api/orders", ordersRouter);  
 
 // Express middleware'in exception handle olduğunu parametre sayısından anlıyor. ilk parametre:err
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {

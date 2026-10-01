@@ -27,7 +27,7 @@ ordersRouter.post(
     try {
       const order = new Order({
         studentId: req.auth!.userId,
-        courseId: course.userId,
+        courseId: courseId,
         courseTitle: course.title,
         courseDescription: course.description,
         teacherName: course.teacherName,
