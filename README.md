@@ -18,20 +18,20 @@ Veritabanı tabloları servisler ilk açıldığında otomatik oluşturulur (EF 
 
 ## Servisler
 
-**Identity:** .NET 10, EF Core, PostgreSQL 
-**Course:** .NET 10, EF Core, PostgreSQL 
-**Order:** Node.js, Express, TypeScript, MongoDB 
-**Log:** Node.js, Express 
-**Frontend:** React, TypeScript, React-Bootstrap 
+**Identity:** .NET 10, EF Core, PostgreSQL | 
+**Course:** .NET 10, EF Core, PostgreSQL | 
+**Order:** Node.js, Express, TypeScript, MongoDB | 
+**Log:** Node.js, Express | 
+**Frontend:** React, TypeScript, React-Bootstrap | 
 **Gateway:** nginx 
 
 ## Kullanılan teknolojiler
 
-**Backend:** .NET 10 (ASP.NET Core Web API, EF Core, Npgsql), Node.js 24 (Express 5, TypeScript, Mongoose)
-**Veritabanı:** PostgreSQL 17, MongoDB 8 
-**Frontend:** React 19, TypeScript, React-Router, React-Bootstrap 
-**Altyapı:** Docker, Docker Compose, nginx 
-**Kimlik doğrulama:** JWT (HS256), BCrypt ile şifre hash'leme 
+**Backend:** .NET 10 (ASP.NET Core Web API, EF Core, Npgsql), Node.js 24 (Express 5, TypeScript, Mongoose) | 
+**Veritabanı:** PostgreSQL 17, MongoDB 8 | 
+**Frontend:** React 19, TypeScript, React-Router, React-Bootstrap | 
+**Altyapı:** Docker, Docker Compose, nginx | 
+**Kimlik doğrulama:** JWT (HS256), BCrypt ile şifre hash'leme | 
 **Dokümantasyon:** Swagger UI 
 
 
