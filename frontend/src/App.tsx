@@ -25,7 +25,7 @@ function App() {
   }
 
   //kullanıcı yoksa sadece login sayfası açılabilir
-  if(user!){
+  if(!user){
     return (
       <Routes>
         <Route path="/login" element={<LoginPage onLogin={login}/>} />
