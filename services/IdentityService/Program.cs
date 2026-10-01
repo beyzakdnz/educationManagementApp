@@ -47,6 +47,13 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
+// container ilk açıldığında tablolar oluşsun diye migration'lar uygulanacak
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

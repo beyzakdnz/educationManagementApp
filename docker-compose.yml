@@ -10,6 +10,18 @@ services:
       - "5432:5432"
     volumes:
       - identity-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${IDENTITY_DB_USER}"]
+
+  identity-service:
+    build: ./services/IdentityService
+    container_name: identity-service
+    environment:
+      ConnectionStrings__IdentityDb: Host=identity-db;Port=5432;Database=identitydb;Username=${IDENTITY_DB_USER};Password=${IDENTITY_DB_PASSWORD}
+      Jwt__Secret: ${JWT_SECRET}
+    depends_on:
+      identity-db:
+        condition: service_healthy
 
   course-db:
     image: postgres:17
@@ -22,6 +34,19 @@ services:
       - "5433:5432"
     volumes:
       - course-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${COURSE_DB_USER}"]
+
+  course-service:
+    build: ./services/CourseService
+    container_name: course-service
+    environment:
+      ConnectionStrings__CourseDb: Host=course-db;Port=5432;Database=coursedb;Username=${COURSE_DB_USER};Password=${COURSE_DB_PASSWORD}
+      Jwt__Secret: ${JWT_SECRET}
+      Services__OrderUrl: http://order-service:3000
+    depends_on:
+      course-db:
+        condition: service_healthy
 
   order-db:
     image: mongo:8
@@ -40,7 +65,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
-      COURSE_SERVICE_URL: http://host.docker.internal:5132
+      COURSE_SERVICE_URL: http://course-service:8080
     depends_on:
       - order-db
 
