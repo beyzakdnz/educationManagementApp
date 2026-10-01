@@ -29,6 +29,11 @@ export async function downloadCourse(id: string, fileName: string) {
   await downloadFile(`/api/courses/${id}/download`, fileName);
 }
 
+//silinmeyen bütün kurslar öğrenci için getirilir
+export async function getAllCourses(): Promise<Course[]> {
+  return await api("/api/courses");
+}
+
 // Dosya gönderebilmek için JSON yerine FormData kullanıyoruz
 function toFormData(input: CourseInput) {
   const formData = new FormData();
