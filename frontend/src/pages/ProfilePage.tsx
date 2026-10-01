@@ -1,17 +1,20 @@
 import { useState, type SubmitEvent } from "react";
 import { Alert, Button, Card, Container, Form } from "react-bootstrap";
+import type { User } from "../auth";
+import * as authService from "../services/authService";
 
-// todo kullanıcı bilgisi sonra eklenecek
-const user = { fullName: "", role: "" };
+interface ProfileProps {
+  user: User;
+}
 
-function ProfilePage() {
+function ProfilePage({ user }: ProfileProps) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newPasswordAgain, setNewPasswordAgain] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     setSuccess("");
@@ -21,10 +24,16 @@ function ProfilePage() {
       return;
     }
 
-    setSuccess("Şifreniz değiştirildi.");
-    setCurrentPassword("");
-    setNewPassword("");
-    setNewPasswordAgain("");
+    //identiy servisindeki endpoint
+    try {
+      await authService.changePassword(currentPassword, newPassword);
+      setSuccess("Şifreniz değiştirildi.");
+      setCurrentPassword("");
+      setNewPassword("");
+      setNewPasswordAgain("");
+    } catch (err) {
+      setError((err as Error).message);
+    }
   }
 
   return (
@@ -33,8 +42,12 @@ function ProfilePage() {
 
       <Card className="mb-3">
         <Card.Body>
-          <div><strong>Ad Soyad:</strong> {user.fullName}</div>
-          <div><strong>Rol:</strong> {user.role === "Teacher" ? "Öğretmen" : "Öğrenci"}</div>
+          <div>
+            <strong>Ad Soyad:</strong> {user.fullName}
+          </div>
+          <div>
+            <strong>Rol:</strong> {user.role}
+          </div>
         </Card.Body>
       </Card>
 

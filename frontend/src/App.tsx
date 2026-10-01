@@ -12,11 +12,11 @@ import { useState } from "react";
 function App() {
   // uygulama açıldığında tokendan okunur. token varsa tokendan kullanıcı okunur
   const token = getToken();
-  const [user, setUser] = useState(() => token ? readUser(token) : null);
+  const [user, setUser] = useState(() => readUser(token));
   
   function login(token: string){
     setToken(token);
-    setUser(user);
+    setUser(readUser(token));
   }
 
   function logout(){
@@ -39,7 +39,7 @@ function App() {
       <Route element={<Layout user={user!} onLogout={logout}/>}>
         <Route path="/" element={user!.role === "Teacher" ? <TeacherHome /> : <StudentHome />} />
         <Route path="/courses" element={user!.role === "Student" ? <CoursesPage /> : <Navigate to="/" />} />
-        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile" element={<ProfilePage user={user!}/>} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

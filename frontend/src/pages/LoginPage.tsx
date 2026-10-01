@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from "react";
-import { Button, Card, Container, Form } from "react-bootstrap";
+import { Alert, Button, Card, Container, Form } from "react-bootstrap";
+import { login, register } from "../services/authService";
 
 interface LoginPageProps {
   onLogin: (token: string) => void;
@@ -10,10 +11,38 @@ function LoginPage({ onLogin }: LoginPageProps) {
   const [userName, setUserName] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("");
+  const [role, setRole] = useState("Student");
 
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault(); //form gönderildiğinde sayfanın yenilenmesini engeller
+    setError("");
+    setInfo("");
+
+    //kayıt olurken authService identity serviceteki register endpointini kullanır. giriş yaparken de login endpointi
+    try {
+      if (isRegister) {
+        await register(userName, fullName, password, role);
+        setInfo("Kayıt başarılı. Giriş yapabilirsiniz.");
+        setIsRegister(false);
+        setPassword("");
+      } else {
+        const token = await login(userName, password);
+        onLogin(token);
+        console.log(token);
+      }
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  //giriş yap yada kayıt ol butonlarına tıklandığında isRegisterı set etmek için ayrı function yazıldı
+  function switchMode() {
+    setIsRegister(!isRegister);
+    setError("");
+    setInfo("");
   }
 
   return (
@@ -22,6 +51,9 @@ function LoginPage({ onLogin }: LoginPageProps) {
       <Card>
         <Card.Body>
           <h1 className="h3 mb-4">{isRegister ? "Kayıt Ol" : "Giriş Yap"}</h1>
+
+          {error && <Alert variant="danger">{error}</Alert>}
+          {info && <Alert variant="success">{info}</Alert>}
 
           <Form onSubmit={handleSubmit}>
             <Form.Group className="mb-3">
@@ -72,11 +104,7 @@ function LoginPage({ onLogin }: LoginPageProps) {
             </Button>
           </Form>
 
-          <Button
-            variant="link"
-            className="w-100 mt-2"
-            onClick={() => setIsRegister(!isRegister)}
-          >
+          <Button variant="link" className="w-100 mt-2" onClick={switchMode}>
             {isRegister ? "Giriş yap" : "Kayıt ol"}
           </Button>
         </Card.Body>
