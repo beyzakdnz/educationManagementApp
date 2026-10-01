@@ -1,13 +1,15 @@
 import { Container, Nav, Navbar } from "react-bootstrap";
 import { Link, Outlet } from "react-router-dom";
-
-interface LayoutProps {
-  role: string;
-}
+import type { User } from "../auth";
 
 //anasayfalarda ortak kullanılacak
 
-function Layout({ role }: LayoutProps) {
+interface LayoutProps {
+  user: User;
+  onLogout: () => void;
+}
+
+function Layout({user, onLogout}: LayoutProps) {
   return (
     <>
       <Navbar bg="dark" data-bs-theme="dark" expand="md">
@@ -19,9 +21,9 @@ function Layout({ role }: LayoutProps) {
           <Navbar.Collapse>
             <Nav className="me-auto">
               <Nav.Link as={Link} to="/">
-                {role === "Teacher" ? "Kurslarım" : "Satın aldıklarım"}
+                {user.role === "Teacher" ? "Kurslarım" : "Satın aldıklarım"}
               </Nav.Link>
-              {role === "Student" && (
+              {user.role === "Student" && (
                 <Nav.Link as={Link} to="/courses">
                   Kurs satın al
                 </Nav.Link>
@@ -31,9 +33,8 @@ function Layout({ role }: LayoutProps) {
               </Nav.Link>
             </Nav>
             <Nav>
-              <Nav.Link as={Link} to="/login">
-                Çıkış
-              </Nav.Link>
+              <Navbar.Text className="me-3">{user?.fullName}</Navbar.Text>
+              <Nav.Link onClick={onLogout}>Çıkış</Nav.Link>
             </Nav>
           </Navbar.Collapse>
         </Container>

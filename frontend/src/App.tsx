@@ -5,17 +5,40 @@ import TeacherHome from "./pages/TeacherHome";
 import StudentHome from "./pages/StudentHome";
 import CoursesPage from "./pages/CoursesPage";
 import ProfilePage from "./pages/ProfilePage";
-
-// todo: giriş yapan kullanıcının rolü. login'i bağlayınca token'dan gelecek.
-const role: string = "Student";
+import { readUser } from "./auth";
+import { getToken, setToken } from "./api";
+import { useState } from "react";
 
 function App() {
+  // uygulama açıldığında tokendan okunur. token varsa tokendan kullanıcı okunur
+  const token = getToken();
+  const [user, setUser] = useState(() => token ? readUser(token) : null);
+  
+  function login(token: string){
+    setToken(token);
+    setUser(user);
+  }
+
+  function logout(){
+    setToken(null);
+    setUser(null);
+  }
+
+  //kullanıcı yoksa sadece login sayfası açılabilir
+  if(user!){
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginPage onLogin={login}/>} />
+        <Route path="*" element={<Navigate to="/login" />} />
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route element={<Layout role={role} />}>
-        <Route path="/" element={role === "Teacher" ? <TeacherHome /> : <StudentHome />} />
-        <Route path="/courses" element={role === "Student" ? <CoursesPage /> : <Navigate to="/" />} />
+      <Route element={<Layout user={user!} onLogout={logout}/>}>
+        <Route path="/" element={user!.role === "Teacher" ? <TeacherHome /> : <StudentHome />} />
+        <Route path="/courses" element={user!.role === "Student" ? <CoursesPage /> : <Navigate to="/" />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
