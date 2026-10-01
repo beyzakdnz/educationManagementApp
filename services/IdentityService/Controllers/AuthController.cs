@@ -2,6 +2,7 @@
 using IdentityService.Dtos.Requests;
 using IdentityService.Entities;
 using IdentityService.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IdentityService.Controllers
@@ -63,8 +64,9 @@ namespace IdentityService.Controllers
             return Ok(new { token });
         }
 
+        [Authorize]
         [HttpPut("changepassword")]
-        public async Task<ActionResult> ChangePassword(LoginRequest request)
+        public async Task<ActionResult> ChangePassword(ChangePasswordRequest request)
         {
             // kullanıcı id bilgisi token claiminden okunuyor
             var userId = Guid.Parse(User.FindFirst("userId")!.Value);
@@ -76,7 +78,7 @@ namespace IdentityService.Controllers
             }
 
             // kullanıcının girdiği mevcut şifrenin doğruluğu kontrol ediliyor
-            if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+            if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, user.PasswordHash))
             {
                 return BadRequest(new { message = "Mevcut şifre hatalı." });
             }
