@@ -67,6 +67,7 @@ namespace CourseService.Controllers
         [HttpPost]
         [Authorize(Roles = "Teacher")]
         [RequestSizeLimit(MaxFileSize)]
+        [Consumes("multipart/form-data")]
         //FromForm attribute ile form-data olarak gelen request nesnesi alınır. .NEt Core dosyayı hangi nesneden okuyacağını bilmiş olur
         public async Task<ActionResult<CourseRequest>> CreateCourse([FromForm] CourseRequest request)
         {
@@ -96,6 +97,7 @@ namespace CourseService.Controllers
         [HttpPut("{id:guid}")]
         [Authorize(Roles = "Teacher")]
         [RequestSizeLimit(MaxFileSize)]
+        [Consumes("multipart/form-data")]
         public async Task<ActionResult> UpdateCourse(Guid id, [FromForm] CourseRequest request)
         {
             var course = await _context.Courses.FindAsync(id);
