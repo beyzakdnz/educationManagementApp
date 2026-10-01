@@ -73,6 +73,12 @@ services:
     build: ./frontend
     container_name: frontend
 
+  log-service:
+    build: ./services/LogService
+    container_name: log-service
+    volumes:
+      - log-data:/app/logs
+
   gateway:
     image: nginx:1.28-alpine
     container_name: gateway
@@ -90,3 +96,4 @@ volumes:
   identity-db-data:
   course-db-data:
   order-db-data:
+  log-data:
