@@ -51,6 +51,35 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
 }
 
+// ayrı bir log sınıfı yerine middleware ile log servisine istek atılacak.
+var logServiceUrl = builder.Configuration["Services:LogUrl"];
+var logClient = new HttpClient();
+
+app.Use(async (context, next) =>
+{
+    await next(); // önce istekleri işleyip en son log servisine istek atılacak
+
+    if (string.IsNullOrEmpty(logServiceUrl)) return;
+
+    string statusCodeTitle = "";
+    if (context.Response.StatusCode >= 500)
+        statusCodeTitle = "Error"; //sunucu hataları 500 ve sonrasıymış
+    else if (context.Response.StatusCode >= 400)
+        statusCodeTitle = "Warning"; // client hataları 400 ve sonrası
+    else
+        statusCodeTitle = "Information";  // başarılı
+
+    var log = new
+    {
+        service = "identity-service",
+        title = statusCodeTitle,
+        message = $"{context.Request.Method} {context.Request.Path} {context.Response.StatusCode}"
+    };
+
+    var response = await logClient.PostAsJsonAsync($"{logServiceUrl}/logs", log);
+    Console.WriteLine($"Log servisi cevabı: {(int)response.StatusCode}");
+});
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

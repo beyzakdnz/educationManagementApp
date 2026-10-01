@@ -19,6 +19,7 @@ services:
     environment:
       ConnectionStrings__IdentityDb: Host=identity-db;Port=5432;Database=identitydb;Username=${IDENTITY_DB_USER};Password=${IDENTITY_DB_PASSWORD}
       Jwt__Secret: ${JWT_SECRET}
+      Services__LogUrl: http://log-service:4000
     depends_on:
       identity-db:
         condition: service_healthy
@@ -44,6 +45,7 @@ services:
       ConnectionStrings__CourseDb: Host=course-db;Port=5432;Database=coursedb;Username=${COURSE_DB_USER};Password=${COURSE_DB_PASSWORD}
       Jwt__Secret: ${JWT_SECRET}
       Services__OrderUrl: http://order-service:3000
+      Services__LogUrl: http://log-service:4000
     depends_on:
       course-db:
         condition: service_healthy

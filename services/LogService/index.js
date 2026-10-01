@@ -24,7 +24,7 @@ app.post("/logs", (req, res) => {
   // her servisin her gün için ayrı bir dosyası olacak
   const fileName = path.join(logFolder, `${service}-${today}.log`);
 
-  const satir = `${now} - ${level} - ${message}\n`;
+  const satir = `${now} - ${title} - ${message}\n`;
 
   // dosya yoksa oluştur varsa sonuna ekle
   fs.appendFile(fileName, satir, (err) => {
