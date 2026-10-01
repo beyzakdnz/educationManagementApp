@@ -82,6 +82,18 @@ services:
     volumes:
       - log-data:/app/logs
 
+  swagger-ui:
+    image: swaggerapi/swagger-ui
+    container_name: swagger-ui
+    environment:
+      BASE_URL: /swagger
+      URLS: >-
+        [
+          { "url": "/docs/identity.json", "name": "Identity" },
+          { "url": "/docs/course.json", "name": "Course" },
+          { "url": "/docs/order.json", "name": "Order" }
+        ]
+
   gateway:
     image: nginx:1.28-alpine
     container_name: gateway
@@ -94,6 +106,7 @@ services:
       - course-service
       - order-service
       - frontend
+      - swagger-ui
 
 volumes:
   identity-db-data:

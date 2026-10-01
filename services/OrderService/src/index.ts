@@ -2,6 +2,7 @@ import express from "express";
 import mongoose from "mongoose";
 import { NextFunction, Request, Response } from "express";
 import { ordersRouter } from "./routes/orders";
+import swaggerDocument from "./swagger-output.json";
 
 const app = express();
 const port = Number(process.env.PORT);
@@ -9,6 +10,11 @@ const mongoDbUrl = process.env.MONGO_URL!;
 const logServiceUrl = process.env.LOG_SERVICE_URL;
 
 app.use(express.json());
+
+// swagger dokümanı
+app.get("/swagger.json", (req, res) => {
+  res.json(swaggerDocument);
+});
 
 app.use((req, res, next) => {
   // finish .NET'teki await next() gibi istek bittiğinde çalışır
