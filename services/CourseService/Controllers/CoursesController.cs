@@ -188,7 +188,8 @@ namespace CourseService.Controllers
             }
 
             // dosyayı indirir
-            return PhysicalFile(path, "application/pdf", course.FileName);
+            var filePath = Path.Combine(path, $"{course.Id}.pdf");
+            return PhysicalFile(filePath, "application/pdf", course.FileName);
         }
 
 
