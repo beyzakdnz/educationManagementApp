@@ -33,7 +33,7 @@ namespace IdentityService.Controllers
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
 
             // yeni kullanıcı oluşturmak için entity doldurulur
-            var userEntity = new User(request.UserName, request.FullName, hashedPassword, request.UserRole);
+            var userEntity = new User(request.UserName, request.FullName, hashedPassword, request.Role);
 
             // veritabanına kullanıcı kaydedilir
             _context.Users.Add(userEntity);

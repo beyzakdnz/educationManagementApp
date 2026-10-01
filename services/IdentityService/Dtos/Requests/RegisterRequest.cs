@@ -16,6 +16,6 @@ namespace IdentityService.Dtos.Requests
         public string Password { get; set; } = String.Empty;
 
         [Required]
-        public UserRole UserRole { get; set; }
+        public UserRole Role { get; set; }
     }
 }
