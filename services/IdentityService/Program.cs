@@ -80,7 +80,6 @@ app.Use(async (context, next) =>
     };
 
     var response = await logClient.PostAsJsonAsync($"{logServiceUrl}/logs", log);
-    Console.WriteLine($"Log servisi cevabı: {(int)response.StatusCode}");
 });
 
 if (app.Environment.IsDevelopment())

@@ -71,13 +71,12 @@ app.Use(async (context, next) =>
 
     var log = new
     {
-        service = "identity-service",
+        service = "course-service",
         title = statusCodeTitle,
         message = $"{context.Request.Method} {context.Request.Path} {context.Response.StatusCode}"
     };
 
     var response = await logClient.PostAsJsonAsync($"{logServiceUrl}/logs", log);
-    Console.WriteLine($"Log servisi cevabı: {(int)response.StatusCode}");
 });
 
 // Configure the HTTP request pipeline.
