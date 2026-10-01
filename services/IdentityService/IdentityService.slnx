@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../IdentityService.Tests/IdentityService.Tests.csproj" Id="d68c37ca-cba3-425c-95f8-cdd16019dfa6" />
   <Project Path="IdentityService.csproj" />
 </Solution>
