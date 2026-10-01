@@ -40,3 +40,25 @@ export async function api(path: string, method = "GET", body?: object) {
 
   return data;
 }
+
+// dosyayı indirirken doğrulama için token kullanılır doğrulamadan sonra a elementi üzerinden indirme sağlanır
+export async function downloadFile(path: string, fileName: string) {
+  const token = getToken();
+  const response = await fetch(path, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!response.ok) {
+    throw new Error("Dosya indirilemedi.");
+  }
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+
+  URL.revokeObjectURL(url);
+}

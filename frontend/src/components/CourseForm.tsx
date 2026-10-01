@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import { Alert, Button, Form, Modal } from "react-bootstrap";
 import { type Course } from "../types";
+import * as courseService from "../services/courseService";
 
 const maxFileSize = 50 * 1024 * 1024; // 50 MB
 
@@ -8,9 +9,10 @@ const maxFileSize = 50 * 1024 * 1024; // 50 MB
 interface NewCourseFormProps {
   course: Course | null; // null ise yeni kurs, dolu ise düzenleme
   onClose: () => void;
+  onSaved: () => void;
 }
 
-function CourseForm({ course, onClose }: NewCourseFormProps) {
+function CourseForm({ course, onClose, onSaved }: NewCourseFormProps) {
   const isEdit = course !== null;
 
   const [title, setTitle] = useState(course?.title ?? "");
@@ -24,14 +26,27 @@ function CourseForm({ course, onClose }: NewCourseFormProps) {
   }
 
   //form submit olduğunda buraya düşer. boyut kontrolü burada yapılır
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError("");
 
     if (file && file.size > maxFileSize) {
       setError("Dosya en fazla 50 MB olabilir.");
       return;
     }
-    onClose();
+
+    const input = { title, description, price: Number(price), file };
+
+    try {
+      if (course) {
+        await courseService.updateCourse(course.id, input);
+      } else {
+        await courseService.createCourse(input);
+      }
+      onSaved();
+    } catch (err) {
+      setError((err as Error).message);
+    }
   }
 
   return (
@@ -46,7 +61,11 @@ function CourseForm({ course, onClose }: NewCourseFormProps) {
 
           <Form.Group className="mb-3">
             <Form.Label>Başlık</Form.Label>
-            <Form.Control value={title} onChange={(e) => setTitle(e.target.value)} required />
+            <Form.Control
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
           </Form.Group>
 
           <Form.Group className="mb-3">
@@ -74,12 +93,19 @@ function CourseForm({ course, onClose }: NewCourseFormProps) {
 
           <Form.Group>
             <Form.Label>PDF dosyası</Form.Label>
-            <Form.Control type="file" accept="application/pdf" onChange={fileChange} required={!isEdit} />
+            <Form.Control
+              type="file"
+              accept="application/pdf"
+              onChange={fileChange}
+              required={!isEdit}
+            />
           </Form.Group>
         </Modal.Body>
 
         <Modal.Footer>
-          <Button variant="secondary" onClick={onClose}>Vazgeç</Button>
+          <Button variant="secondary" onClick={onClose}>
+            Vazgeç
+          </Button>
           <Button type="submit">Kaydet</Button>
         </Modal.Footer>
       </Form>
